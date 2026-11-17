@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="description" content="The Boolean Machine Shop — Build real-life machines that think in TRUE and FALSE! A free logic-gates game for kids with water-pipe and lever machines. Works offline, no ads, no sign-up.">
+<title>The Boolean Machine Shop V1.0 · Logic gates for kids</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%9B%A0%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;
+ background:linear-gradient(135deg,#e0c3fc 0%,#8ec5fc 100%);margin:0;min-height:100vh;color:#333;overflow-x:hidden;
+ padding:calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+button{font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:44px}
+.container{background:rgba(255,255,255,.97);padding:14px;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.2);width:100%;max-width:820px;text-align:center;z-index:1;margin:6px 0}
+header h1{color:#5b21b6;margin:4px 0 2px;font-size:1.65em;font-weight:800}
+.subtitle{color:#6b7280;font-weight:600;margin:0 0 8px;font-size:.92em}
+#player-hi{font-weight:800;color:#5b21b6;margin:2px 0 6px}
+#player-hi button{background:none;border:none;color:#7c3aed;text-decoration:underline;cursor:pointer;font-size:.85em;margin-left:4px}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+.top-actions button{border:none;color:#fff;padding:8px 14px;border-radius:25px;font-weight:700;font-size:.95em;cursor:pointer;box-shadow:0 4px 6px rgba(0,0,0,.1)}
+#home-btn{background:linear-gradient(90deg,#f97316,#14b8a6)}#sound-btn{background:#64748b}#settings-btn{background:#7c3aed}
+#progress-bar-container{width:95%;max-width:600px;height:24px;background:#e0e0e0;border-radius:15px;margin:8px auto;overflow:hidden;border:2px solid #7c3aed}
+#progress-bar-fill{width:0;height:100%;background:#22c55e;transition:width .5s;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.85em;white-space:nowrap;min-width:36px}
+#progress-bar-fill.zero{background:transparent;color:#6b7280}
+#app-content{min-height:250px;padding:12px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;margin:8px 0 10px;text-align:left}
+footer{margin-top:6px;color:#4b5563;text-align:center}
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-size:1em}
+.stats b{font-weight:800;color:#5b21b6}
+.about-row{margin:10px 0 2px;text-align:center}
+.about-btn{background:#fff;border:1.5px solid #c4b5fd;color:#5b21b6;padding:6px 14px;min-height:44px;border-radius:999px;font-size:.85em;font-weight:700;cursor:pointer}
+.about-btn:hover,.about-btn:focus{background:#f5f3ff;border-color:#7c3aed;outline:none}
+.app-credit{margin:6px 0 0;font-size:.75em;font-weight:600;color:#8b7aa8;letter-spacing:.02em}
+.learn{padding:12px;background:#eef2ff;border-radius:10px;margin-bottom:12px}
+.learn h3{color:#4f46e5;margin:0 0 6px;font-size:1.25em}.learn p,.learn li{font-size:1.02em;line-height:1.5;margin:4px 0}.learn ul{margin:6px 0;padding-left:1.2em}
+/* hub */
+.mods{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.mods{grid-template-columns:repeat(2,1fr)}}
+.mod-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:3px solid #c4b5fd;border-radius:18px;padding:14px 12px 12px;cursor:pointer;font-family:inherit;color:#3b0764;box-shadow:0 4px 8px rgba(0,0,0,.08);transition:transform .15s;width:100%}
+.mod-card:hover{transform:translateY(-2px);border-color:#7c3aed}
+.mod-card .em{font-size:2.6em;line-height:1.1}.mod-card b{font-size:1.2em}
+.mod-card small{color:#475569;font-weight:600;font-size:.88em;line-height:1.3}
+.mod-card.soon{background:#f8fafc;border-style:dashed;border-color:#cbd5e1;color:#475569}
+.mod-tag{display:inline-block;align-self:center;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.8em}
+.mod-tag.play{background:#dcfce7;color:#166534;border:2px solid #22c55e}
+.mini-bar{width:85%;height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:4px}.mini-bar i{display:block;height:100%;background:#22c55e;width:0}
+/* level list */
+.lvl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+@media(max-width:420px){.lvl-grid{grid-template-columns:1fr 1fr;gap:8px}}
+.lvl-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:2px solid #c4b5fd;border-radius:16px;padding:10px 6px 8px;cursor:pointer;font-family:inherit;color:#3b0764;box-shadow:0 3px 6px rgba(0,0,0,.08);min-height:110px}
+.lvl-card.done{border-color:#22c55e;background:#f0fdf4}.lvl-card.locked{opacity:.55;cursor:not-allowed;background:#f1f5f9}
+.lvl-card .n{position:absolute;top:6px;left:9px;font-weight:800;color:#a78bfa;font-size:.85em}
+.lvl-card .em{font-size:1.8em}.lvl-card b{font-size:.98em}.lvl-card small{color:#6b7280;font-weight:700;font-size:.78em}
+.st{color:#f59e0b;letter-spacing:2px;font-size:1.1em}
+.back-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.link-btn{background:#ede9fe;border:2px solid #a78bfa;color:#4c1d95;border-radius:12px;padding:6px 12px;font-weight:800;cursor:pointer;font-size:.92em}
+/* level play */
+.lv-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;color:#3b0764}.lv-title b{font-size:1.15em}
+.goal{background:#fffbeb;border:2px solid #fcd34d;border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-weight:700;color:#713f12;line-height:1.4}
+.play{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
+@media(min-width:760px){.play{grid-template-columns:minmax(0,420px) minmax(0,1fr)}}
+.board-wrap{position:relative;border:4px solid #7c4a1e;border-radius:16px;overflow:hidden;max-width:420px;margin:0 auto;background:#e9c891;box-shadow:0 8px 0 #5b3512,0 12px 18px rgba(0,0,0,.25)}
+.board-wrap canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.inputs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0}
+.inp{border:3px solid #94a3b8;background:#fff;border-radius:14px;padding:6px 14px;font-weight:800;font-size:1em;cursor:pointer;min-width:132px}
+.inp.on.A{border-color:#2563eb;background:#dbeafe;color:#1e3a8a}.inp.on.B{border-color:#dc2626;background:#fee2e2;color:#7f1d1d}
+.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px}
+.ctrl button{border:none;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;font-size:1em;cursor:pointer;box-shadow:0 3px 5px rgba(0,0,0,.12)}
+.b-hint{background:#f59e0b}
+.ctrl button:disabled{opacity:.55;cursor:default}
+.msg{margin-top:8px;min-height:24px;font-weight:700;color:#4c1d95;font-size:.98em;text-align:center;line-height:1.4}
+.msg.ok{color:#15803d}.msg.warn{color:#b45309}.msg.hint{color:#713f12;background:#fffbeb;border:1px dashed #fcd34d;border-radius:8px;padding:6px}
+.tt{background:#fff;border:2px solid #c4b5fd;border-radius:14px;padding:8px 10px}
+.tt h4{margin:2px 0 6px;color:#5b21b6;text-align:center}
+.tt table{width:100%;border-collapse:separate;border-spacing:0 4px;font-weight:800;text-align:center}
+.tt th{font-size:.82em;color:#6b7280}
+.tt tr.row{cursor:pointer}
+.tt tr.row td{background:#f8fafc;padding:8px 4px;border-top:2px solid #e2e8f0;border-bottom:2px solid #e2e8f0}
+.tt tr.row td:first-child{border-left:2px solid #e2e8f0;border-radius:10px 0 0 10px}.tt tr.row td:last-child{border-right:2px solid #e2e8f0;border-radius:0 10px 10px 0}
+.tt tr.row.cur td{border-color:#7c3aed;background:#f5f3ff}
+.tt tr.row.good td{background:#dcfce7}.tt tr.row.bad td{background:#fee2e2}
+.bit{display:inline-block;min-width:26px;padding:2px 6px;border-radius:8px;background:#e2e8f0}.bit.one{background:#1e293b;color:#fff}
+.tt .note{font-size:.82em;color:#6b7280;font-weight:600;margin:4px 0 0;text-align:center}
+.win{margin-top:10px;background:linear-gradient(135deg,#fef9c3,#dcfce7);border:3px solid #22c55e;border-radius:16px;padding:10px 12px;text-align:center;animation:pop .35s ease-out}
+.win h3{margin:2px 0 6px;color:#15803d}.win .stars{font-size:2.2em;color:#f59e0b;letter-spacing:6px;line-height:1.1}
+.gate{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;background:#fff;border-radius:12px;padding:8px;margin:8px auto;max-width:460px;border:2px solid #c4b5fd}
+.gate svg{width:130px;height:auto}.gate div{text-align:left;max-width:260px}
+.win p{margin:6px 0;line-height:1.45}.win .pts{color:#5b21b6;font-weight:800}.win .sub{color:#475569;font-weight:600;font-size:.9em}
+.win .row-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.win .row-btns button{border:none;color:#fff;border-radius:14px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:1em}
+.b-next{background:#22c55e}.b-again{background:#7c3aed}.b-levels{background:#64748b}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+/* modals */
+.modal{display:none;position:fixed;z-index:3000;inset:0;overflow:auto;background:rgba(0,0,0,.6);padding:16px}
+.modal-content{background:#fefefe;margin:8vh auto;padding:20px;width:100%;max-width:460px;border-radius:16px;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,.3)}
+.modal-content h3{color:#5b21b6;margin-top:0}
+.modal-content p{line-height:1.5}
+.modal-content button{padding:10px 20px;font-size:1em;border-radius:10px;cursor:pointer;margin:8px 5px;color:#fff;border:none;font-weight:700;background:#7c3aed}
+.modal-content .gray{background:#64748b}.modal-content .red{background:#dc2626}.modal-content .green{background:#22c55e}
+#name-input{margin:10px 0;padding:10px;font-size:18px;width:80%;max-width:280px;border-radius:8px;border:2px solid #ccc;font-family:inherit}
+#name-error{color:#dc2626;min-height:1.2em;font-size:.9em}
+.set-row{display:flex;flex-direction:column;gap:6px;align-items:center;margin:8px 0;padding:10px;background:#f8fafc;border-radius:12px}
+.set-row small{color:#64748b;font-weight:600}
+#about-modal .about-ver{color:#6b7280;font-weight:700;margin:0 0 8px;font-size:.95em}
+#about-modal .about-lead{color:#334155;margin:0 0 10px}
+#about-modal .about-made{color:#6d28d9;font-weight:800;margin:0 0 14px}
+#about-modal .about-support{background:#faf5ff;border:1px solid #ddd6fe;border-radius:14px;padding:12px 14px;margin:0 0 8px}
+#about-modal .about-support h4{margin:0 0 8px;color:#5b21b6;font-size:1.05em}
+#about-modal .about-support p{margin:0 0 8px;color:#334155;font-size:.95em;line-height:1.45}
+#about-modal .about-email-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:8px 0}
+#about-modal .about-email{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:.98em;color:#4c1d95;background:#fff;border:1px solid #ddd6fe;border-radius:10px;padding:8px 12px;user-select:text;-webkit-user-select:text;max-width:100%;overflow-wrap:anywhere}
+#about-modal #about-copy{margin:0}
+#about-modal .about-note{margin:8px 0 0;color:#64748b;font-size:.85em;font-weight:600}
+@media(max-width:420px){#about-modal .about-email-row{flex-direction:column}.modal-content{padding:16px 14px;margin:5vh auto}}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);background:#4c1d95;color:#fff;padding:10px 18px;border-radius:20px;font-weight:800;z-index:2500;display:none;box-shadow:0 6px 14px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+#fx-layer{position:fixed;inset:0;pointer-events:none;z-index:1500;overflow:hidden}
+.fx{position:absolute;font-size:28px;animation:fly 1.4s ease-out forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.6);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.2);opacity:0}}
+#fireworks-canvas{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.3);display:none;z-index:1999}
+#fireworks-overlay{position:fixed;inset:0;display:none;justify-content:center;align-items:center;z-index:2000;flex-direction:column;text-align:center;padding:16px}
+#fireworks-overlay p{color:#fff;font-size:1.7em;font-weight:800;text-shadow:2px 2px 4px #000;padding:15px;background:rgba(0,0,0,.5);border-radius:15px;margin:0}
+#fireworks-overlay button{padding:12px 22px;font-size:1.15em;margin-top:20px;background:#f97316;color:#fff;border:none;border-radius:12px;cursor:pointer;font-weight:700}
+@media(min-width:600px){.container{padding:22px}header h1{font-size:2.2em}#app-content{padding:18px}}
+.inputs.big .inp{min-width:150px;font-size:1.1em;padding:10px 16px;min-height:52px}
+.step{background:#f5f3ff;border:2px solid #c4b5fd;border-radius:14px;padding:10px;margin:8px 0;text-align:center;font-weight:700;color:#3b0764;line-height:1.45}
+.step.ask{background:#fffbeb;border-color:#f59e0b;animation:pop .3s ease-out}
+.step.done{background:#f0fdf4;border-color:#22c55e;color:#166534}
+.pick2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.pick2 button{border:none;color:#fff;border-radius:14px;padding:12px 16px;font-weight:800;font-size:1.05em;cursor:pointer;min-width:140px;box-shadow:0 3px 5px rgba(0,0,0,.15)}
+.b-yes{background:#16a34a}.b-no{background:#dc2626}
+.choices3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+@media(max-width:420px){.choices3{grid-template-columns:1fr}}
+.choice{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border:3px solid #a78bfa;border-radius:14px;padding:10px 6px;cursor:pointer;font-family:inherit;color:#3b0764;font-size:1em;min-height:64px}
+.choice .ci{font-size:1.7em}.choice.bad{border-color:#dc2626;background:#fee2e2;color:#7f1d1d}.choice small{font-weight:600;font-size:.82em;line-height:1.3}
+.tt tr.row.mys td{background:#fef3c7;border-color:#f59e0b}
+.extra{background:#fff;border:2px dashed #7c3aed;border-radius:12px;padding:8px 12px;margin:8px auto;max-width:460px;text-align:left;line-height:1.45}
+.extra ul{margin:4px 0;padding-left:1.2em}
+.extra table.add{border-collapse:collapse;margin:6px auto;font-weight:800;text-align:center}.extra table.add td,.extra table.add th{border:1px solid #c4b5fd;padding:3px 8px;font-size:.9em}
+
+/* open-in-browser tip (WhatsApp / in-app browsers only) */
+#browser-tip{background:#fff7ed;border:2px solid #fb923c;border-radius:14px;padding:12px 14px;margin:10px auto;max-width:760px;width:calc(100% - 20px);text-align:left;color:#9a3412;font-weight:600;font-size:1em;line-height:1.45;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+#browser-tip strong{font-weight:800;display:block;margin-bottom:4px;font-size:1.05em}
+#browser-tip ol{margin:8px 0 0;padding-left:1.3em}
+#browser-tip.hidden{display:none!important}
+#browser-tip .tip-note{margin-top:8px;font-size:.9em;opacity:.95}
+.mod-card:active,.lvl-card:active,.choice:active,.inp:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<div id="fx-layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="fireworks-canvas"></canvas>
+<div id="fireworks-overlay">
+  <p id="fireworks-text">🎉</p>
+  <button id="fireworks-close">Awesome! Keep building! ⚙️</button>
+</div>
+<div id="name-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="name-title">
+  <div class="modal-content">
+    <h3 id="name-title">Who’s building machines today? 🧑‍🔧</h3>
+    <input id="name-input" type="text" maxlength="20" placeholder="Your name" autocomplete="off" aria-label="Your name">
+    <div id="name-error"></div>
+    <button id="name-start" class="green">Start building! ⚙️</button>
+  </div>
+</div>
+<div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="modal-content">
+    <h3 id="settings-title">⚙️ Settings</h3>
+    <div class="set-row"><button id="set-sound">🔊 Sound: on</button></div>
+    <div class="set-row"><button id="set-name">✏️ Change name</button></div>
+    <div class="set-row">
+      <button id="reset-btn" class="red">🗑 Reset progress</button>
+      <small id="reset-note">Clears stars and score on this device. Your name stays.</small>
+      <div id="reset-confirm" hidden><b>Are you sure? This can’t be undone.</b><br>
+        <button id="reset-yes" class="red">Yes, reset</button><button id="reset-no" class="gray">Cancel</button></div>
+    </div>
+    <button id="settings-close" class="gray">Close</button>
+  </div>
+</div>
+<div id="about-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="about-title" aria-hidden="true">
+  <div class="modal-content" role="document" tabindex="-1">
+    <h3 id="about-title">The Boolean Machine Shop</h3>
+    <p id="about-version" class="about-ver">Version 1.0</p>
+    <p class="about-lead">A free logic-gates game for kids: play with real-life water-pipe and lever machines to see how computers think in TRUE and FALSE! It works offline, has no ads and no sign-up, and your progress is saved only on this device.</p>
+    <p class="about-made">Made by Val, VA3FOD</p>
+    <div class="about-support">
+      <h4>Support the developer</h4>
+      <p>If you enjoy it, you can send a tip by Interac e-Transfer to aschiuta@gmail.com</p>
+      <div class="about-email-row">
+        <code id="about-email" class="about-email">aschiuta@gmail.com</code>
+        <button type="button" id="about-copy">Copy email</button>
+      </div>
+      <p class="about-note">Tips are optional — the app stays free.</p>
+    </div>
+    <button type="button" id="about-close" class="gray">Close</button>
+  </div>
+</div>
+<!-- Shown only in WhatsApp / in-app / preview (JS decides). Visible by default if JS never runs. -->
+<div id="browser-tip" role="note">
+  <strong>📱 Open in your browser</strong>
+  <span id="browser-tip-body">WhatsApp, Drive, and some apps open a preview that may not run the game or save your stars. Open this page in your real browser (Safari or Chrome).</span>
+  <ol id="browser-tip-steps">
+    <li><b>iPhone / iPad:</b> tap Share (□↑) → <b>Open in Safari</b>.</li>
+    <li><b>Android:</b> tap ⋮ → <b>Open in Chrome</b> (or Open in browser).</li>
+  </ol>
+  <p class="tip-note">Already in Safari or Chrome? You’re set — this tip should hide by itself.</p>
+</div>
+<script>
+(function () {
+  /* Hide ASAP in a real browser so the tip never flashes. Keep it in WhatsApp / in-app browsers / iframes. */
+  function needsTip() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/WhatsApp|FBAN|FBAV|Facebook|Instagram|Line\/|Twitter|LinkedInApp|Snapchat|Pinterest|TikTok|ByteLocale|BytedanceWebview|Messenger/i.test(ua)) return true;
+      if (/; wv\)|\bwv\b/i.test(ua)) return true;
+      try { if (window.top !== window.self) return true; } catch (e) { return true; }
+      var apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (apple && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS/i.test(ua)) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  var el = document.getElementById('browser-tip');
+  if (!el) return;
+  if (!needsTip()) { el.classList.add('hidden'); return; }
+  var ua = navigator.userAgent || '', steps = document.getElementById('browser-tip-steps');
+  var apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (steps && apple) steps.innerHTML = '<li>Tap <b>Share</b> (□↑).</li><li>Choose <b>Open in Safari</b>.</li><li>Or save to <b>Files</b>, then open the file with Safari.</li>';
+  else if (steps && /Android/i.test(ua)) steps.innerHTML = '<li>Tap the <b>⋮</b> menu (three dots).</li><li>Choose <b>Open in Chrome</b> or <b>Open in browser</b>.</li><li>If you only have a file: open it with <b>Chrome</b>, not the preview.</li>';
+})();
+</script>
+<div class="container">
+  <header>
+    <h1>The Boolean Machine Shop 🛠️</h1>
+    <p class="subtitle">V1.0 · Ages 7–12 · Build real-life machines that think in TRUE and FALSE!</p>
+  </header>
+  <div id="player-hi"><span id="player-hi-text"></span><button id="change-name-btn" type="button">Change name</button></div>
+  <div class="top-actions">
+    <button id="home-btn" type="button">🏠 Hub</button>
+    <button id="sound-btn" type="button" aria-label="Sound on/off">🔊 Sound</button>
+    <button id="settings-btn" type="button">⚙️ Settings</button>
+  </div>
+  <div id="progress-bar-container" title="Machines built across both workshops"><div id="progress-bar-fill">0%</div></div>
+  <main id="app-content"></main>
+  <footer>
+    <div class="stats">
+      <span>Score: <b id="score-value">0</b></span>
+      <span>⭐ Stars: <b id="stars-value">0</b></span>
+      <span>🔧 Machines: <b id="solved-value">0</b>/10</span>
+    </div>
+  </footer>
+  <p class="about-row"><button type="button" id="about-btn" class="about-btn" aria-haspopup="dialog" aria-controls="about-modal">ℹ️ About</button></p>
+  <p class="app-credit">Made by Val, VA3FOD</p>
+</div>
+
+<script id="bms-core">
+/* ===== The Boolean Machine Shop — CORE (pure logic, no DOM). Unit-tested in node via tests/core.test.js ===== */
+(function (root) {
+'use strict';
+var W = 360, H = 440;
+var STORE_KEY = 'booleanMachineShopV1', STAR_PTS = 3;
+var PLAN = { water: 5, lever: 5 };
+var PLAN_TOTAL = 10;
+
+/* ---- truth-table helpers (L.inputs = ['A'] or ['A','B'], L.truth(a,b)) ---- */
+function rows(L) { return L.inputs.length === 1 ? [{ A: 0 }, { A: 1 }] : [{ A: 0, B: 0 }, { A: 0, B: 1 }, { A: 1, B: 0 }, { A: 1, B: 1 }]; }
+function rowKey(L, inp) { return L.inputs.map(function (k) { return inp[k] ? 1 : 0; }).join(''); }
+function expected(L, inp) { return !!L.truth(inp.A ? 1 : 0, inp.B ? 1 : 0); }
+function payout(prevStars, st) { return Math.max(0, (st | 0) - (prevStars | 0)) * STAR_PTS; }
+
+/* ---------------- STATE / PROGRESS ---------------- */
+var toInt = function (x) { var n = Math.floor(Number(x)); return isFinite(n) && n > 0 ? n : 0; };
+var NAME_MAX = 20;
+function cleanName(x) {
+  if (typeof x !== 'string') return '';
+  var t = x.replace(/\s+/g, ' ').trim();
+  if (!t || t.length > NAME_MAX) return '';
+  try { if (!new RegExp("^[\\p{L}\\p{M}0-9 .'\\-!]+$", 'u').test(t) || !new RegExp('[\\p{L}0-9]', 'u').test(t)) return ''; }
+  catch (e) { if (!/^[A-Za-z0-9 .'\-!\u00C0-\u024F]+$/.test(t)) return ''; }
+  return t;
+}
+function defaultState() { return { v: 1, playerName: '', soundOn: true, score: 0, best: 0, mods: { water: {}, lever: {} }, cele: { water: false, lever: false, all: false } }; }
+function normalizeState(s) {
+  var d = defaultState();
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return d;
+  d.playerName = cleanName(s.playerName) || '';
+  d.soundOn = s.soundOn !== false;
+  var mods = (s.mods && typeof s.mods === 'object' && !Array.isArray(s.mods)) ? s.mods : {};
+  Object.keys(PLAN).forEach(function (mod) {
+    var src = (mods[mod] && typeof mods[mod] === 'object' && !Array.isArray(mods[mod])) ? mods[mod] : {};
+    for (var n = 1; n <= PLAN[mod]; n++) {
+      var r = src[n]; if (!r || typeof r !== 'object') continue;
+      var st = Math.min(3, toInt(r.stars)); if (!st) continue;
+      d.mods[mod][n] = { stars: st, best: toInt(r.best) };
+    }
+  });
+  d.score = toInt(s.score);
+  var earned = starTotal(d) * STAR_PTS; if (d.score < earned) d.score = earned;
+  d.best = Math.max(toInt(s.best), d.score);
+  var c = (s.cele && typeof s.cele === 'object') ? s.cele : {};
+  d.cele.water = !!c.water; d.cele.lever = !!c.lever; d.cele.all = !!c.all;
+  return d;
+}
+function parseSaved(raw) {
+  if (raw == null || raw === '') return { state: defaultState(), corrupt: false };
+  try { var o = JSON.parse(raw); if (!o || typeof o !== 'object' || Array.isArray(o)) return { state: defaultState(), corrupt: true }; return { state: normalizeState(o), corrupt: false }; }
+  catch (e) { return { state: defaultState(), corrupt: true }; }
+}
+function rec(state, mod, n) { return (state.mods[mod] && state.mods[mod][n]) || null; }
+function starsOf(state, mod, n) { var r = rec(state, mod, n); return r ? r.stars : 0; }
+function starTotal(state) { var t = 0; Object.keys(PLAN).forEach(function (m) { for (var n = 1; n <= PLAN[m]; n++) t += starsOf(state, m, n); }); return t; }
+function solvedCount(state, mod) { var c = 0, mods = mod ? [mod] : Object.keys(PLAN); mods.forEach(function (m) { for (var n = 1; n <= PLAN[m]; n++) if (starsOf(state, m, n) >= 1) c++; }); return c; }
+function progress(state) { return Math.round(100 * solvedCount(state) / PLAN_TOTAL); }
+function moduleProgress(state, mod) { return Math.round(100 * solvedCount(state, mod) / PLAN[mod]); }
+function isUnlocked(state, mod, n) { return n === 1 || starsOf(state, mod, n - 1) >= 1; }
+function resetProgress(state) { var d = defaultState(); d.playerName = state.playerName; d.soundOn = state.soundOn; return d; }
+
+/* ---------------- LIVE MODULES: Water and Valves Lab + Lever and Linkage Workshop ----------------
+   Pre-built machines. The kid flips inputs and the machine responds continuously; the truth table fills itself.
+   Each level has one understanding step: 'predict' (answer yes/no for a mystery row before it is revealed)
+   or 'choice' (pick the missing part from 3 big cards). Stars: 0 slips = 3★, 1 slip = 2★, 2+ = 1★,
+   where a slip is a wrong prediction, a wrong part choice, or using the hint. */
+var clamp01 = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+var approach = function (v, t, k) { return v < t ? Math.min(t, v + k) : Math.max(t, v - k); };
+function starsBySlips(slips) { slips = slips | 0; return slips <= 0 ? 3 : slips === 1 ? 2 : 1; }
+
+var VALVE_CHOICES = [
+  { id: 'pressure', icon: '🔩', name: 'Pressure valve', ok: true, why: 'A’s water pushes its piston, and the piston slides across the main pipe and shuts it.' },
+  { id: 'pipe', icon: '➖', name: 'Plain pipe', ok: false, why: 'A plain pipe never closes, so the bucket would ALWAYS be full.' },
+  { id: 'tap', icon: '🚰', name: 'Hand tap', ok: false, why: 'A hand tap only moves when someone turns it. It can’t feel A’s water.' }
+];
+var WATER = [
+  { n: 1, id: 'w1', name: 'One Tap', gate: 'YES', gateFull: 'YES gate (a “buffer”)', symbol: 'yes', emoji: '🚰', inputs: ['A'], truth: function (a) { return a; },
+    goal: 'Tap A to open it. Watch the water!', step: { type: 'predict', row: '1' },
+    pipes: [{ id: 'p1', pts: [[180, 54], [180, 180]], from: 'src' }, { id: 'p2', pts: [[180, 180], [180, 342]], from: 'p1', gate: 'A', to: 'bucket' }],
+    hint: 'The only way to the bucket goes through tap A.',
+    reflect: 'Tap open → water flows → bucket fills. The output copies the input.', hook: 'A garden hose: open the tap and water comes out.' },
+  { n: 2, id: 'w2', name: 'Two Taps in a Row', gate: 'AND', gateFull: 'AND gate', symbol: 'and', emoji: '🚿', inputs: ['A', 'B'], truth: function (a, b) { return a && b; },
+    goal: 'The water must pass tap A and then tap B.', step: { type: 'predict', row: '10' },
+    pipes: [{ id: 'p1', pts: [[180, 54], [180, 82], [100, 82], [100, 130]], from: 'src' },
+      { id: 'p2', pts: [[100, 130], [100, 200], [260, 200], [260, 240]], from: 'p1', gate: 'A' },
+      { id: 'p3', pts: [[260, 240], [260, 300], [180, 300], [180, 342]], from: 'p2', gate: 'B', to: 'bucket' }],
+    hint: 'Follow the pipe with your finger: it goes through BOTH taps, one after the other.',
+    reflect: 'Water has to get through tap A AND tap B. If either one is shut, the bucket stays empty.', hook: 'A microwave runs only if the door is shut AND you press Start.' },
+  { n: 3, id: 'w3', name: 'Two Taps Side by Side', gate: 'OR', gateFull: 'OR gate', symbol: 'or', emoji: '🔀', inputs: ['A', 'B'], truth: function (a, b) { return a || b; },
+    goal: 'Now the pipe splits into two paths, each with its own tap.', step: { type: 'predict', row: '01' },
+    pipes: [{ id: 'p1', pts: [[180, 54], [180, 92]], from: 'src' },
+      { id: 'pa1', pts: [[180, 92], [90, 92], [90, 160]], from: 'p1' }, { id: 'pb1', pts: [[180, 92], [270, 92], [270, 160]], from: 'p1' },
+      { id: 'pa2', pts: [[90, 160], [90, 280], [180, 280]], from: 'pa1', gate: 'A' }, { id: 'pb2', pts: [[270, 160], [270, 280], [180, 280]], from: 'pb1', gate: 'B' },
+      { id: 'pm', pts: [[180, 280], [180, 342]], from: ['pa2', 'pb2'], to: 'bucket' }],
+    hint: 'There are two roads to the bucket. Water only needs ONE open road.',
+    reflect: 'Either path is enough: A OR B (or both) fills the bucket.', hook: 'A car’s ceiling light turns on if the left door OR the right door opens.' },
+  { n: 4, id: 'w4', name: 'The Pressure Valve', gate: 'NOT', gateFull: 'NOT gate (an “inverter”)', symbol: 'not', emoji: '🔄', inputs: ['A'], truth: function (a) { return !a; },
+    goal: 'The main pipe is ALWAYS on. Make tap A able to shut it off.', step: { type: 'choice', q: 'Which part goes on the main pipe?', options: VALVE_CHOICES },
+    pipes: [{ id: 'm1', pts: [[140, 54], [140, 100], [90, 100], [90, 230]], from: 'src', label: 'main pipe (always on)' },
+      { id: 'm2', pts: [[90, 230], [90, 300], [180, 300], [180, 342]], from: 'm1', gate: 'P', to: 'bucket' },
+      { id: 'a1', pts: [[220, 54], [220, 100], [270, 100], [270, 140]], from: 'src' },
+      { id: 'a2', pts: [[270, 140], [270, 230], [116, 230]], from: 'a1', gate: 'A', to: 'piston' }],
+    hint: 'The missing part must CLOSE the main pipe when water from tap A pushes on it.',
+    reflect: 'Open A → its water pushes the piston → the main pipe shuts → bucket empty. The output is the opposite!', hook: 'A night-light is a NOT gate: when it is NOT bright, the light turns on.' },
+  { n: 5, id: 'w5', name: 'The NAND Machine', gate: 'NAND', gateFull: 'NAND gate (“NOT AND”)', symbol: 'nand', emoji: '🏆', inputs: ['A', 'B'], truth: function (a, b) { return !(a && b); },
+    goal: 'Taps A and B in a row feed a valve on the always-on main pipe.', step: { type: 'choice', q: 'Which part goes on the main pipe?', options: VALVE_CHOICES },
+    pipes: [{ id: 'm1', pts: [[120, 54], [120, 92], [64, 92], [64, 250]], from: 'src', label: 'main pipe (always on)' },
+      { id: 'm2', pts: [[64, 250], [64, 312], [180, 312], [180, 342]], from: 'm1', gate: 'P', to: 'bucket' },
+      { id: 's1', pts: [[240, 54], [240, 84], [292, 84], [292, 118]], from: 'src' },
+      { id: 's2', pts: [[292, 118], [292, 168], [220, 168], [220, 190]], from: 's1', gate: 'A' },
+      { id: 's3', pts: [[220, 190], [220, 250], [90, 250]], from: 's2', gate: 'B', to: 'piston' }],
+    hint: 'Only when water gets through A AND B can it push the valve shut.',
+    reflect: 'Only A AND B together push the valve shut. So the bucket is empty only for 1,1 — that is NOT-AND, or NAND.', hook: 'Computer chips are built from millions of NAND gates.',
+    nand: true }
+];
+WATER.forEach(function (L) { L.pipes.forEach(function (p) { var t = 0; for (var i = 1; i < p.pts.length; i++) t += Math.hypot(p.pts[i][0] - p.pts[i - 1][0], p.pts[i][1] - p.pts[i - 1][1]); p.len = t; }); });
+
+var LIFT_CHOICES4 = [
+  { id: 'platform', icon: '🛗', name: 'Sliding platform', ok: true, why: 'It slides straight up on its rails, so EITHER rod can lift it.' },
+  { id: 'crossbar', icon: '➖', name: 'Slack crossbar', ok: false, why: 'That one needs BOTH rods to push — it would make AND again.' },
+  { id: 'crank', icon: '↪️', name: 'Bell crank', ok: false, why: 'A bell crank flips the motion — pushing would make the flag go DOWN.' }
+];
+var LIFT_CHOICES5 = [
+  { id: 'lambda', icon: '🔺', name: 'Two-foot lifter', ok: true, why: 'Its two feet rest on the beam ends, so it rises when EITHER end goes up.' },
+  { id: 'post', icon: '📍', name: 'Post on the middle', ok: false, why: 'The middle of the beam is the pivot — it never moves, so the flag never would.' },
+  { id: 'crossbar', icon: '➖', name: 'Slack crossbar', ok: false, why: 'With both rods pushing, nothing moves — and with one, the crossbar only tilts. The flag would stay down.' }
+];
+var LEVER = [
+  { n: 1, id: 'l1', name: 'Push Rod', gate: 'YES', gateFull: 'YES gate (a “buffer”)', symbol: 'yes', emoji: '⬆️', inputs: ['A'], truth: function (a) { return a; }, mech: 'yes',
+    goal: 'Tap A to push the rod. Watch the flag!', step: { type: 'predict', row: '1' }, out: { fx: 180, top0: 160, travel: 50, d: 50 },
+    hint: 'The rod goes straight up to the flag arm.', reflect: 'Push A → rod goes up → flag goes UP. The output copies the input.', hook: 'A doorbell button: press it (1) and it rings (1).' },
+  { n: 2, id: 'l2', name: 'Bell Crank', gate: 'NOT', gateFull: 'NOT gate (an “inverter”)', symbol: 'not', emoji: '🔄', inputs: ['A'], truth: function (a) { return !a; }, mech: 'not',
+    goal: 'Rod A pushes one end of a see-saw lever. A spring holds the flag up.', step: { type: 'predict', row: '1' }, out: { fx: 250, top0: 190, travel: 50, d: 50 },
+    hint: 'When one end of a see-saw goes up, what does the other end do?', reflect: 'The lever flips the motion: A pushes UP, the flag rod goes DOWN. The output is the opposite!', hook: 'A night-light is a NOT gate: when it is NOT bright, the light turns on.' },
+  { n: 3, id: 'l3', name: 'Slack Crossbar', gate: 'AND', gateFull: 'AND gate', symbol: 'and', emoji: '🤝', inputs: ['A', 'B'], truth: function (a, b) { return a && b; }, mech: 'and',
+    goal: 'A crossbar rests on both rods. Its pin sits in a long slot.', step: { type: 'predict', row: '10' }, out: { fx: 180, top0: 160, travel: 25, d: 30 },
+    hint: 'One rod only tilts the bar, and the pin just slides up the empty slot.', reflect: 'One rod only tilts the bar — the pin slides in the slot. A AND B together lift it all the way.', hook: 'A microwave runs only if the door is shut AND you press Start.' },
+  { n: 4, id: 'l4', name: 'Either Rod', gate: 'OR', gateFull: 'OR gate', symbol: 'or', emoji: '🔀', inputs: ['A', 'B'], truth: function (a, b) { return a || b; }, mech: 'or',
+    goal: 'Build a flag that goes up if A OR B pushes.', step: { type: 'choice', q: 'What should the rods push on?', options: LIFT_CHOICES4 }, out: { fx: 180, top0: 160, travel: 50, d: 50 },
+    hint: 'You need something that moves up when ANY rod pushes it.', reflect: 'The platform rides on whichever rod is higher: A OR B (or both) lifts the flag.', hook: 'A car’s ceiling light turns on if the left door OR the right door opens.' },
+  { n: 5, id: 'l5', name: 'Tug of War', gate: 'XOR', gateFull: 'XOR gate (“exclusive OR”)', symbol: 'xor', emoji: '⚡', inputs: ['A', 'B'], truth: function (a, b) { return !!(a ^ b); }, mech: 'xor',
+    goal: 'A see-saw beam with a fixed middle. Rods A and B push its two ends.', step: { type: 'choice', q: 'What should lift the flag rod?', options: LIFT_CHOICES5 }, out: { fx: 180, top0: 160, travel: 20, d: 24 },
+    hint: 'When ONE rod pushes, the beam tips. When BOTH push, it’s a tug of war and the beam stays level.',
+    reflect: 'One push tips the beam and lifts the flag. Two pushes fight each other, so the beam stays level and the flag stays down.', hook: 'Stair lights: flip the switch at the top OR the bottom to change the light — flipping both puts it back.',
+    adder: true }
+];
+function liveLevels(mod) { return mod === 'water' ? WATER : mod === 'lever' ? LEVER : null; }
+function liveLevel(mod, n) { var a = liveLevels(mod); return a ? a[n - 1] || null : null; }
+function choiceOk(L, id) { if (!L.step || L.step.type !== 'choice') return true; return L.step.options.some(function (o) { return o.id === id && o.ok; }); }
+function needsPart(L) { return !!(L.step && L.step.type === 'choice'); }
+
+/* --- water: pipes fill from the start (head) and drain from the start (tail) --- */
+var W_SPEED = 300, BUCKET_RATE = 0.9, PISTON_RATE = 3, HANDLE_RATE = 5;
+function waterInit(L, part) { var s = { L: L, h: {}, t: {}, piston: 0, bucket: 0, part: part || null, hA: 0, hB: 0, time: 0 }; L.pipes.forEach(function (p) { s.h[p.id] = 0; s.t[p.id] = 0; }); return s; }
+function pipeFull(s, id) { return s.h[id] >= 1 && s.t[id] <= 0; }
+function gateOpen(s, g, inp) { if (!g) return true; if (g === 'P') return (!needsPart(s.L) || choiceOk(s.L, s.part)) && s.piston < 0.5; return !!inp[g]; }
+function pipeSupplied(s, p, inp) {
+  var f = p.from, par = f === 'src' ? true : Array.isArray(f) ? f.some(function (id) { return pipeFull(s, id); }) : pipeFull(s, f);
+  return par && gateOpen(s, p.gate, inp);
+}
+function waterStep(s, inp, dt) {
+  s.time += dt; s.hA = approach(s.hA, inp.A ? 1 : 0, dt * HANDLE_RATE); s.hB = approach(s.hB, inp.B ? 1 : 0, dt * HANDLE_RATE);
+  s.L.pipes.forEach(function (p) {
+    var k = W_SPEED * dt / p.len, h = s.h[p.id], t = s.t[p.id];
+    if (pipeSupplied(s, p, inp)) { t = Math.max(0, t - k); h = Math.min(1, h + k); }
+    else if (h > 0) { t = Math.min(h, t + k); if (t >= h) { h = 0; t = 0; } }
+    s.h[p.id] = h; s.t[p.id] = t;
+  });
+  var feed = s.L.pipes.some(function (p) { return p.to === 'bucket' && pipeFull(s, p.id); });
+  var push = s.L.pipes.some(function (p) { return p.to === 'piston' && pipeFull(s, p.id); });
+  s.bucket = clamp01(s.bucket + (feed ? 1 : -1) * dt * BUCKET_RATE);
+  s.piston = clamp01(s.piston + (push ? 1 : -1) * dt * PISTON_RATE);
+  s.feed = feed; s.push = push;
+  return s;
+}
+function waterSettled(s, inp) {
+  if (!(s.bucket === 0 || s.bucket === 1) || !(s.piston === 0 || s.piston === 1)) return false;
+  if (s.hA !== (inp.A ? 1 : 0) || s.hB !== (inp.B ? 1 : 0)) return false;
+  return s.L.pipes.every(function (p) { var sup = pipeSupplied(s, p, inp); return sup ? pipeFull(s, p.id) : s.h[p.id] === 0; });
+}
+function waterOut(s) { return s.bucket >= 0.5; }
+
+/* --- lever: inputs ease 0..1, everything else is geometry of (a, b) --- */
+var ROD_RATE = 2.6;
+function leverInit(L, part) { return { L: L, a: 0, b: 0, part: part || null, time: 0 }; }
+function leverStep(s, inp, dt) { s.time += dt; s.a = approach(s.a, inp.A ? 1 : 0, dt * ROD_RATE); s.b = approach(s.b, inp.B ? 1 : 0, dt * ROD_RATE); return s; }
+function leverLift(L, a, b, part) {
+  var ok = !needsPart(L) || choiceOk(L, part);
+  switch (L.mech) {
+    case 'yes': return a;
+    case 'not': return 1 - a;
+    case 'and': return clamp01(a + b - 1);
+    case 'or': return ok ? Math.max(a, b) : 0;
+    case 'xor': return ok ? Math.abs(a - b) : 0;
+  }
+  return 0;
+}
+function leverSettled(s, inp) { return s.a === (inp.A ? 1 : 0) && s.b === (inp.B ? 1 : 0); }
+function leverOut(s) { return leverLift(s.L, s.a, s.b, s.part) >= 0.5; }
+
+/* generic: run a machine from rest until it settles (used by tests and by the app's sanity checks) */
+function liveSteady(mod, L, inp, part, maxT) {
+  var s = mod === 'water' ? waterInit(L, part) : leverInit(L, part), step = mod === 'water' ? waterStep : leverStep, settled = mod === 'water' ? waterSettled : leverSettled;
+  var t = 0; maxT = maxT || 15;
+  while (t < maxT) { step(s, inp, 1 / 60); t += 1 / 60; if (settled(s, inp)) return { out: mod === 'water' ? waterOut(s) : leverOut(s), t: t, s: s }; }
+  return { out: null, t: t, s: s };
+}
+function applyStarsWin(state, mod, n, st) {
+  var r = rec(state, mod, n), prev = r ? r.stars : 0, gain = payout(prev, st);
+  if (!r) { r = { stars: 0, best: 0 }; state.mods[mod][n] = r; }
+  state.score += gain; if (state.score > state.best) state.best = state.score; if (st > r.stars) r.stars = st;
+  return { stars: st, gain: gain, first: !prev, improved: st > prev };
+}
+
+var CORE = { W: W, H: H, STORE_KEY: STORE_KEY, STAR_PTS: STAR_PTS, PLAN: PLAN, PLAN_TOTAL: PLAN_TOTAL,
+  rows: rows, rowKey: rowKey, expected: expected, payout: payout,
+  cleanName: cleanName, defaultState: defaultState, normalizeState: normalizeState, parseSaved: parseSaved, starsOf: starsOf, starTotal: starTotal,
+  solvedCount: solvedCount, progress: progress, moduleProgress: moduleProgress, isUnlocked: isUnlocked, resetProgress: resetProgress,
+  WATER: WATER, LEVER: LEVER, starsBySlips: starsBySlips, liveLevels: liveLevels, liveLevel: liveLevel, choiceOk: choiceOk, needsPart: needsPart,
+  waterInit: waterInit, waterStep: waterStep, waterSettled: waterSettled, waterOut: waterOut, pipeFull: pipeFull, pipeSupplied: pipeSupplied,
+  leverInit: leverInit, leverStep: leverStep, leverLift: leverLift, leverSettled: leverSettled, leverOut: leverOut, liveSteady: liveSteady, applyStarsWin: applyStarsWin };
+if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
+root.BMSCore = CORE;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script id="bms-app">
+'use strict';
+/* ===== The Boolean Machine Shop — APP (DOM, drawing, sound). Logic lives in BMSCore above. ===== */
+const C = window.BMSCore, W = C.W, H = C.H;
+const APP_NAME = 'The Boolean Machine Shop', APP_VERSION = '1.0', DEV_EMAIL = 'aschiuta@gmail.com', KEY = C.STORE_KEY;
+const $ = id => document.getElementById(id);
+const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+/* ---------------- storage ---------------- */
+let storageOK = true;
+function readStore(k) { try { return localStorage.getItem(k); } catch (e) { storageOK = false; return null; } }
+function loadState() {
+  const raw = readStore(KEY), p = C.parseSaved(raw);
+  if (p.corrupt) { try { localStorage.setItem(KEY + '_corrupt', String(raw).slice(0, 20000)); } catch (e) {} }
+  return p.state;
+}
+let state = loadState();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; } catch (e) { storageOK = false; } }
+
+/* ---------------- sound (Web Audio, synthesized; mute remembered) ---------------- */
+let audioCtx = null;
+function ensureAudio() {
+  if (!state.soundOn) return null;
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume(); return audioCtx; } catch (e) { return null; }
+}
+function tone(ac, f, start, dur, type, vol, f2) {
+  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + start;
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol || 0.1, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const SFX = {
+  clunk: ac => { tone(ac, 150, 0, 0.09, 'square', 0.05); tone(ac, 85, 0.01, 0.14, 'sine', 0.1); },
+  ding: ac => { [1318, 1976, 2637].forEach((f, i) => tone(ac, f, 0, 1.0 - i * 0.25, 'sine', 0.08 / (i + 1))); },
+  win: ac => { [523, 659, 784, 1047].forEach((f, i) => tone(ac, f, 0.1 + i * 0.09, 0.16, 'square', 0.05)); },
+  good: ac => { tone(ac, 660, 0, 0.1, 'triangle'); tone(ac, 880, 0.09, 0.14, 'triangle'); },
+  wrong: ac => { tone(ac, 330, 0, 0.16, 'sine', 0.07); tone(ac, 262, 0.14, 0.22, 'sine', 0.07); },
+  tap: ac => { tone(ac, 900, 0, 0.04, 'sine', 0.05); },
+  gurgle: ac => { for (let i = 0; i < 3; i++) { const f = 260 + Math.random() * 380; tone(ac, f, i * 0.05 + Math.random() * 0.03, 0.07, 'sine', 0.05, f * 1.8); } },
+  squeak: ac => { tone(ac, 700, 0, 0.12, 'triangle', 0.04, 1100); tone(ac, 180, 0.02, 0.06, 'square', 0.03); },
+  swish: ac => { tone(ac, 500, 0, 0.18, 'triangle', 0.035, 900); }
+};
+function sfx(n) { if (!state.soundOn || !SFX[n]) return; const ac = ensureAudio(); if (!ac) return; try { SFX[n](ac); } catch (e) {} }
+function renderSound() {
+  const t = state.soundOn ? '🔊 Sound' : '🔇 Muted';
+  const b = $('sound-btn'); b.textContent = t; b.setAttribute('aria-pressed', String(!state.soundOn));
+  $('set-sound').textContent = state.soundOn ? '🔊 Sound: on' : '🔇 Sound: off';
+}
+function toggleSound() { state.soundOn = !state.soundOn; save(); renderSound(); if (state.soundOn) sfx('tap'); }
+
+/* ---------------- header / score ---------------- */
+function updateTop() {
+  const pct = C.progress(state), f = $('progress-bar-fill');
+  f.style.width = Math.max(pct, 0) + '%'; f.textContent = pct + '%'; f.classList.toggle('zero', pct === 0);
+  $('score-value').textContent = state.score; $('stars-value').textContent = C.starTotal(state); $('solved-value').textContent = C.solvedCount(state);
+  $('player-hi-text').textContent = state.playerName ? `Hi, ${state.playerName}! 👋` : 'Hi, Builder! 👋';
+}
+let toastT = 0;
+function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+function burst(set, n) {
+  const layer = $('fx-layer');
+  for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.className = 'fx'; s.textContent = set[i % set.length];
+    s.style.left = (innerWidth / 2) + 'px'; s.style.top = (innerHeight / 2) + 'px';
+    s.style.setProperty('--dx', rnd(-innerWidth / 2, innerWidth / 2) + 'px'); s.style.setProperty('--dy', rnd(-innerHeight / 2, innerHeight / 3) + 'px'); s.style.setProperty('--r', rnd(-360, 360) + 'deg');
+    layer.appendChild(s); setTimeout(() => s.remove(), 1500); }
+}
+
+/* ---------------- modals ---------------- */
+function showModal(id, on) { const m = $(id); m.style.display = on ? 'block' : 'none'; m.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+function nameError(x) { const t = String(x || '').replace(/\s+/g, ' ').trim();
+  if (!t) return 'Please type your name ✏️'; if (t.length > 20) return 'That name is a bit long — 20 letters max 😊';
+  if (!C.cleanName(t)) return 'Letters, numbers, spaces and . \' - ! only please 🙂'; return ''; }
+function openName() { $('name-input').value = state.playerName || ''; $('name-error').textContent = ''; showModal('name-modal', true); try { $('name-input').focus(); } catch (e) {} }
+function submitName() { const raw = $('name-input').value, err = nameError(raw); if (err) { $('name-error').textContent = err; return; }
+  state.playerName = C.cleanName(raw); save(); updateTop(); showModal('name-modal', false); ensureAudio(); sfx('tap'); }
+let aboutPrev = null;
+function openAbout() { $('about-version').textContent = 'Version ' + APP_VERSION; $('about-copy').textContent = 'Copy email'; aboutPrev = document.activeElement; showModal('about-modal', true); try { $('about-close').focus(); } catch (e) {} }
+function closeAbout() { showModal('about-modal', false); try { aboutPrev && aboutPrev.focus && aboutPrev.focus(); } catch (e) {} aboutPrev = null; }
+function copyDevEmail() {
+  const btn = $('about-copy'); let finished = false;
+  const mark = () => { btn.textContent = 'Copied!'; };
+  const fallback = () => { try { const ta = document.createElement('textarea'); ta.value = DEV_EMAIL; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand && document.execCommand('copy'); ta.remove(); if (ok !== false) mark(); } catch (e) {} };
+  const finish = fb => { if (finished) return; finished = true; fb ? fallback() : mark(); };
+  try { if (location.protocol !== 'file:' && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(DEV_EMAIL).then(() => finish(false), () => finish(true)); setTimeout(() => finish(true), 500); return; } } catch (e) {}
+  fallback();
+}
+function openSettings() { $('reset-confirm').hidden = true; $('reset-btn').hidden = false; renderSound(); showModal('settings-modal', true); sfx('tap'); }
+function doReset() {
+  state = C.resetProgress(state); save(); updateTop(); showModal('settings-modal', false); toast('Progress reset. Fresh start! ⚙️'); showHub();
+}
+
+/* ---------------- screens ---------------- */
+let screen = 'hub', speedOverride = 0;
+const MOD_ORDER = ['water', 'lever'];
+const COL = { A: ['#93c5fd', '#2563eb', '#1e3a8a'], B: ['#fca5a5', '#dc2626', '#7f1d1d'], P: ['#ffffff', '#9ca3af', '#374151'] };
+function modCard(mod) {
+  const M = MODS[mod], sv = C.solvedCount(state, mod), mp = C.moduleProgress(state, mod), stars = [1, 2, 3, 4, 5].reduce((t, n) => t + C.starsOf(state, mod, n), 0);
+  return `<button class="mod-card" id="mod-${mod}" type="button"><span class="em">${M.em}</span><b>${esc(M.name)}</b><span class="mod-tag play">▶ Play</span>
+    <small>${esc(M.blurb)}</small><small>${sv}/5 machines · ${stars}/15 ⭐${sv === 5 ? ' · ✅ done!' : ''}</small><span class="mini-bar"><i style="width:${mp}%"></i></span></button>`;
+}
+function showHub() {
+  stopLive(); screen = 'hub';
+  $('app-content').innerHTML = `
+  <div class="learn"><h3>Welcome to ${esc(APP_NAME)}! ⚙️</h3>
+   <p>Computers think with tiny yes/no switches called <b>logic gates</b>. Play with real-life machines made of water pipes and levers to see how they work!</p></div>
+  <div class="mods">${MOD_ORDER.map(modCard).join('')}</div>
+  <div class="learn" style="margin-top:12px"><h3>How to play</h3><ul>
+   <li>👆 Tap <b>A</b> or <b>B</b> — on the machine or the big buttons.</li>
+   <li>👀 Watch the machine move. The <b>truth table</b> fills itself in.</li>
+   <li>❓ Guess the mystery row, or pick the missing part.</li>
+   <li>⭐ No slips = ★★★. Each new star is worth 3 points.</li></ul></div>`;
+  MOD_ORDER.forEach(m => { $('mod-' + m).onclick = () => { sfx('tap'); showLevels(m); }; });
+  updateTop();
+}
+const starStr = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+function showLevels(mod) {
+  if (!MODS[mod]) mod = 'water'; stopLive(); screen = 'levels';
+  const M = MODS[mod], Ls = C.liveLevels(mod);
+  $('app-content').innerHTML = `<div class="back-row"><button class="link-btn" id="to-hub" type="button">⬅ Hub</button><b style="color:#5b21b6">${M.em} ${esc(M.name)}</b><span></span></div>
+   <p style="margin:4px 0 10px;font-weight:600;color:#475569">${esc(M.blurb)}</p>
+   <div class="lvl-grid">${Ls.map(L => { const st = C.starsOf(state, mod, L.n), open = C.isUnlocked(state, mod, L.n);
+     return `<button type="button" class="lvl-card${st ? ' done' : ''}${open ? '' : ' locked'}" data-n="${L.n}" aria-label="Level ${L.n} ${esc(L.name)}${open ? '' : ' (locked)'}">
+       <span class="n">${L.n}</span><span class="em">${open ? L.emoji : '🔒'}</span><b>${esc(L.name)}</b><small>${st ? L.gate + ' gate' : open ? 'Ready!' : 'Locked'}</small><span class="st">${starStr(st)}</span></button>`; }).join('')}</div>`;
+  $('to-hub').onclick = showHub;
+  document.querySelectorAll('.lvl-card').forEach(b => b.onclick = () => { const n = +b.dataset.n;
+    if (!C.isUnlocked(state, mod, n)) { toast(`🔒 Solve level ${n - 1} first!`); sfx('wrong'); return; } sfx('tap'); showLive(mod, n); });
+  updateTop();
+}
+function msg(t, cls) { const m = $('msg'); if (m) { m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); } }
+function toBoard(cx, cy) { const r = $('board').getBoundingClientRect(); return { x: (cx - r.left) * W / r.width, y: (cy - r.top) * H / r.height }; }
+
+function gateSvg(kind) {
+  const two = kind === 'nand' || kind === 'and' || kind === 'or' || kind === 'xor';
+  const ins = two ? '<line x1="12" y1="18" x2="36" y2="18"/><line x1="12" y1="42" x2="36" y2="42"/><text x="1" y="22" stroke="none" fill="#4c1d95">A</text><text x="1" y="46" stroke="none" fill="#4c1d95">B</text>' : '<line x1="12" y1="30" x2="32" y2="30"/><text x="1" y="34" stroke="none" fill="#4c1d95">A</text>';
+  const body = { yes: '<path d="M32 10 L32 50 L80 30 Z"/><line x1="80" y1="30" x2="112" y2="30"/>',
+    not: '<path d="M32 10 L32 50 L76 30 Z"/><circle cx="82" cy="30" r="6"/><line x1="88" y1="30" x2="112" y2="30"/>',
+    and: '<path d="M34 8 H60 A22 22 0 0 1 60 52 H34 Z"/><line x1="82" y1="30" x2="112" y2="30"/>',
+    nand: '<path d="M34 8 H58 A22 22 0 0 1 58 52 H34 Z"/><circle cx="86" cy="30" r="6"/><line x1="92" y1="30" x2="112" y2="30"/>',
+    or: '<path d="M30 8 Q46 30 30 52 Q66 52 86 30 Q66 8 30 8 Z"/><line x1="86" y1="30" x2="112" y2="30"/>',
+    xor: '<path d="M22 8 Q38 30 22 52" fill="none"/><path d="M32 8 Q48 30 32 52 Q68 52 88 30 Q68 8 32 8 Z"/><line x1="88" y1="30" x2="112" y2="30"/>' }[kind];
+  return `<svg viewBox="0 0 130 60" role="img" aria-label="${kind.toUpperCase()} gate symbol"><g stroke="#4c1d95" stroke-width="3" fill="#ede9fe" font-weight="800" font-size="11" stroke-linejoin="round">${ins}${body}</g></svg>`;
+}
+
+/* ---------------- canvas helpers ---------------- */
+let cv = null, ctx = null, KS = 2;
+function line(x1, y1, x2, y2, w, c) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function circ(x, y, r, fill, stroke, lw) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); } }
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+/* ---------------- fireworks ---------------- */
+let fwRaf = 0;
+function startFireworks(text) {
+  const cvf = $('fireworks-canvas'); if (cvf.style.display === 'block') return;
+  $('fireworks-text').textContent = text; cvf.style.display = 'block'; $('fireworks-overlay').style.display = 'flex';
+  const dpr = window.devicePixelRatio || 1; cvf.width = innerWidth * dpr; cvf.height = innerHeight * dpr; const c = cvf.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let parts = [], tick = 0;
+  const boom = () => { const x = rnd(50, innerWidth - 50), y = rnd(50, innerHeight / 2), hue = rnd(0, 360);
+    for (let i = 0; i < 60; i++) { const a = Math.random() * Math.PI * 2, sp = Math.random() * 5 + 1; parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 70, hue: hue + rnd(-20, 20) }); } };
+  (function loop() { c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(0, 0, innerWidth, innerHeight); if (tick++ % 30 === 0) boom();
+    parts = parts.filter(p => p.life > 0); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life--; c.fillStyle = `hsla(${p.hue},100%,60%,${p.life / 70})`; c.fillRect(p.x, p.y, 3, 3); });
+    fwRaf = requestAnimationFrame(loop); })();
+  sfx('win'); burst(['🎆', '🎇', '🌟', '⚙️', '💧', '🔧'], 30);
+}
+function closeFireworks() { cancelAnimationFrame(fwRaf); $('fireworks-canvas').style.display = 'none'; $('fireworks-overlay').style.display = 'none'; }
+
+/* ---------------- init ---------------- */
+function init() {
+  save(); renderSound(); updateTop(); showHub();
+  $('home-btn').onclick = () => { sfx('tap'); showHub(); };
+  $('sound-btn').onclick = toggleSound; $('set-sound').onclick = toggleSound;
+  $('settings-btn').onclick = openSettings; $('settings-close').onclick = () => showModal('settings-modal', false);
+  $('set-name').onclick = () => { showModal('settings-modal', false); openName(); };
+  $('reset-btn').onclick = () => { $('reset-confirm').hidden = false; $('reset-btn').hidden = true; sfx('tap'); };
+  $('reset-no').onclick = () => { $('reset-confirm').hidden = true; $('reset-btn').hidden = false; };
+  $('reset-yes').onclick = doReset;
+  $('change-name-btn').onclick = openName; $('name-start').onclick = submitName;
+  $('name-input').addEventListener('keydown', e => { if (e.key === 'Enter') submitName(); });
+  $('about-btn').onclick = () => { sfx('tap'); openAbout(); }; $('about-close').onclick = closeAbout; $('about-copy').onclick = copyDevEmail;
+  $('fireworks-close').onclick = closeFireworks;
+  ['settings-modal', 'about-modal'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) { id === 'about-modal' ? closeAbout() : showModal(id, false); } }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { showModal('settings-modal', false); if ($('about-modal').style.display === 'block') closeAbout(); } });
+  if (!state.playerName) openName();
+}
+/* small hook for automated tests (read-only views + speed); harmless for players */
+window.__BMS = {
+  core: C, version: APP_VERSION, name: APP_NAME,
+  state: () => JSON.parse(JSON.stringify(state)),
+  screen: () => screen,
+  setSpeed: s => { speedOverride = +s || 0; },
+  live: () => lv ? { mod: lv.mod, level: lv.n, inp: Object.assign({}, lv.inp), results: Object.assign({}, lv.results), stepDone: lv.stepDone, frozen: liveFrozen(), slips: lv.slips, won: lv.won, part: lv.part } : null,
+  liveClient: k => { const p = liveHitPoints()[k], r = $('board').getBoundingClientRect(); return { x: r.left + p.x * r.width / W, y: r.top + p.y * r.height / H }; }
+};
+
+/* ===== Live modules UI: Water and Valves Lab + Lever and Linkage Workshop ===== */
+const MODS = {
+  water: { name: 'Water and Valves Lab', em: '💧', blurb: 'Open taps and watch water flow. A full bucket = 1.', outQ: 'Will the bucket fill?', yes: '💧 Yes, it fills', no: '🚫 No, stays empty' },
+  lever: { name: 'Lever and Linkage Workshop', em: '🔧', blurb: 'Push rods and watch levers move a flag. Flag UP = 1.', outQ: 'Will the flag go UP?', yes: '⬆️ Yes, UP', no: '⬇️ No, DOWN' }
+};
+let lv = null;
+function stopLive() { if (lv && lv.raf) cancelAnimationFrame(lv.raf); lv = null; }
+function outIcon(mod, v) { return mod === 'water' ? (v ? '💧1' : '0') : (v ? '⬆1' : '⬇0'); }
+function showLive(mod, n) {
+  stopLive(); screen = 'live';
+  const L = C.liveLevel(mod, n), M = MODS[mod];
+  lv = { mod, L, n, inp: { A: 0, B: 0 }, sim: mod === 'water' ? C.waterInit(L) : C.leverInit(L), results: {}, slips: 0, hintUsed: false, stepDone: false, part: null,
+    wrong: {}, won: false, raf: 0, last: 0, gT: 0, prevLift: 0, predOk: null, prevBucketFull: false, prevPiston: 0, prevA: 0, prevB: 0 };
+  const best = C.starsOf(state, mod, n);
+  $('app-content').innerHTML = `
+  <div class="back-row"><button class="link-btn" id="to-levels" type="button">☰ Levels</button>
+   <span class="lv-title"><b>${M.em} Level ${n} · ${esc(L.name)}</b><span class="st" id="lv-best">${starStr(best)}</span></span><span></span></div>
+  <p class="goal">🎯 ${esc(L.goal)}</p>
+  <div class="play">
+   <div>
+    <div class="board-wrap live ${mod}"><canvas id="board" aria-label="${esc(M.name)} machine"></canvas></div>
+    <div class="inputs big" id="inputs"></div>
+    <div class="step" id="step"></div>
+    <div class="msg" id="msg"></div>
+    <div class="ctrl"><button class="b-hint" id="b-hint" type="button">💡 Hint</button></div>
+   </div>
+   <div class="tt" id="tt"></div>
+  </div>
+  <div id="win" class="win" hidden></div>`;
+  $('to-levels').onclick = () => showLevels(mod);
+  $('b-hint').onclick = liveHint;
+  cv = $('board'); KS = Math.min(3, Math.max(2, window.devicePixelRatio || 1)); cv.width = W * KS; cv.height = H * KS; ctx = cv.getContext('2d');
+  cv.addEventListener('click', liveBoardClick);
+  renderLiveInputs(); renderLiveStep(); renderLiveTT();
+  liveMsg(L.step.type === 'choice' ? 'This machine is missing a part! Pick one below 👇' : `Tap ${L.inputs.length > 1 ? 'A or B' : 'A'} — on the machine or the big button.`);
+  updateTop();
+  lv.last = performance.now(); lv.raf = requestAnimationFrame(liveLoop);
+}
+function liveMsg(t, cls) { msg(t, cls); }
+function liveKey() { return C.rowKey(lv.L, lv.inp); }
+function liveFrozen() { return lv.L.step.type === 'predict' && !lv.stepDone && liveKey() === lv.L.step.row; }
+function canRecord() { return lv.L.step.type !== 'choice' || lv.stepDone; }
+function inpLabel(k) {
+  const on = lv.inp[k];
+  if (lv.mod === 'water') return on ? `${k}: 🟢 OPEN` : `${k}: 🔴 closed`;
+  return on ? `${k}: ⬆️ pushed` : `${k}: tap to push`;
+}
+function renderLiveInputs() {
+  $('inputs').innerHTML = lv.L.inputs.map(k => `<button type="button" class="inp ${k}${lv.inp[k] ? ' on' : ''}" data-k="${k}" aria-pressed="${!!lv.inp[k]}">${inpLabel(k)}</button>`).join('');
+  $('inputs').querySelectorAll('.inp').forEach(b => b.onclick = () => liveToggle(b.dataset.k));
+}
+function liveToggle(k) {
+  if (!lv) return; ensureAudio(); lv.inp[k] = lv.inp[k] ? 0 : 1; sfx(lv.mod === 'water' ? 'squeak' : 'tap');
+  renderLiveInputs(); renderLiveTT(); renderLiveStep();
+}
+function liveSetRow(key) { if (!lv) return; lv.L.inputs.forEach((k, i) => { lv.inp[k] = +key[i]; }); sfx('tap'); renderLiveInputs(); renderLiveTT(); renderLiveStep(); }
+function rowTxt(key) { return lv.L.inputs.map((k, i) => `${k}=${key[i]}`).join(', '); }
+function renderLiveStep() {
+  const L = lv.L, st = L.step, M = MODS[lv.mod], el = $('step');
+  if (st.type === 'predict') {
+    if (lv.stepDone) { el.className = 'step done'; el.innerHTML = lv.predOk ? '🎯 Great prediction!' : '🤓 Not quite — but now you’ve seen why!'; return; }
+    if (liveFrozen()) {
+      el.className = 'step ask'; el.innerHTML = `<b>❓ Mystery row: ${rowTxt(st.row)}</b><br>${M.outQ}<div class="pick2"><button type="button" class="b-yes" id="p-yes">${M.yes}</button><button type="button" class="b-no" id="p-no">${M.no}</button></div>`;
+      $('p-yes').onclick = () => livePredict(true); $('p-no').onclick = () => livePredict(false);
+    } else { el.className = 'step'; el.innerHTML = `❓ <b>Mystery row ${rowTxt(st.row)}</b> — guess before you peek!<br><button type="button" class="link-btn" id="go-mys">Go to the ❓ row</button>`; $('go-mys').onclick = () => liveSetRow(st.row); }
+    return;
+  }
+  if (lv.stepDone) { const o = st.options.find(x => x.id === lv.part); el.className = 'step done'; el.innerHTML = `✅ ${o.icon} <b>${esc(o.name)}</b> installed! Now try every row.`; return; }
+  el.className = 'step ask'; el.innerHTML = `<b>🔧 ${esc(st.q)}</b><div class="choices3">${st.options.map(o => `<button type="button" class="choice${lv.wrong[o.id] ? ' bad' : ''}" data-id="${o.id}"><span class="ci">${o.icon}</span><b>${esc(o.name)}</b>${lv.wrong[o.id] ? `<small>${esc(o.why)}</small>` : ''}</button>`).join('')}</div>`;
+  el.querySelectorAll('.choice').forEach(b => b.onclick = () => liveChoose(b.dataset.id));
+}
+function livePredict(yes) {
+  const L = lv.L, exp = C.expected(L, { A: +L.step.row[0], B: +(L.step.row[1] || 0) }); lv.stepDone = true; lv.predOk = yes === exp;
+  if (!lv.predOk) lv.slips++; sfx(lv.predOk ? 'good' : 'wrong');
+  liveMsg(lv.predOk ? '🎯 You got it! Watch it happen…' : '🤔 Good guess! Watch what really happens…', lv.predOk ? 'ok' : 'warn');
+  renderLiveStep(); renderLiveTT();
+}
+function liveChoose(id) {
+  const L = lv.L, o = L.step.options.find(x => x.id === id); if (!o || lv.stepDone) return;
+  if (!o.ok) { if (!lv.wrong[id]) lv.slips++; lv.wrong[id] = true; sfx('wrong'); liveMsg('Not that one — read why, then try another!', 'warn'); renderLiveStep(); return; }
+  lv.part = id; lv.sim.part = id; lv.stepDone = true; sfx('clunk'); liveMsg(`✅ ${o.why}`, 'ok'); renderLiveStep(); renderLiveTT();
+}
+function liveHint() { if (!lv) return; if (!lv.hintUsed) { lv.hintUsed = true; lv.slips++; } liveMsg('💡 ' + lv.L.hint, 'hint'); sfx('tap'); }
+function renderLiveTT() {
+  const L = lv.L, two = L.inputs.length > 1, cur = liveKey(), rows = C.rows(L), mys = L.step.type === 'predict' && !lv.stepDone ? L.step.row : null;
+  const bit = v => `<span class="bit${v ? ' one' : ''}">${v}</span>`, done = rows.filter(r => lv.results[C.rowKey(L, r)] !== undefined).length;
+  $('tt').innerHTML = `<h4>📋 Truth table</h4><table><thead><tr><th>A</th>${two ? '<th>B</th>' : ''}<th>Want</th><th>Got</th><th></th></tr></thead><tbody>
+   ${rows.map(r => { const k = C.rowKey(L, r), exp = C.expected(L, r), got = lv.results[k], t = got !== undefined, ok = t && got === exp;
+     return `<tr class="row${k === cur ? ' cur' : ''}${t ? (ok ? ' good' : ' bad') : ''}${k === mys ? ' mys' : ''}" data-key="${k}" tabindex="0">
+      <td>${bit(r.A)}</td>${two ? `<td>${bit(r.B)}</td>` : ''}<td>${k === mys ? '❓' : outIcon(lv.mod, exp)}</td><td>${t ? outIcon(lv.mod, got) : '…'}</td><td>${t ? (ok ? '✅' : '❌') : '·'}</td></tr>`; }).join('')}
+   </tbody></table><p class="note">${lv.mod === 'water' ? '💧1 = bucket full · 0 = empty' : '⬆1 = flag UP · ⬇0 = DOWN'}<br>Filled ${done} of ${rows.length}. Tap a row to set it.</p>`;
+  $('tt').querySelectorAll('tr.row').forEach(tr => { tr.onclick = () => liveSetRow(tr.dataset.key); tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); liveSetRow(tr.dataset.key); } }; });
+}
+function liveLoop(now) {
+  if (!lv || screen !== 'live') return;
+  const u = lv, dt = Math.min(0.05, (now - u.last) / 1000) * (speedOverride || 1); u.last = now;
+  const frozen = liveFrozen();
+  if (!frozen) {
+    if (u.mod === 'water') {
+      C.waterStep(u.sim, u.inp, dt);
+      if (u.sim.feed && u.sim.bucket < 1) { u.gT -= dt; if (u.gT <= 0) { sfx('gurgle'); u.gT = 0.22; } }
+      const full = u.sim.bucket >= 0.98; if (full && !u.prevBucketFull) sfx('ding'); u.prevBucketFull = full;
+      if ((u.sim.piston >= 0.5) !== (u.prevPiston >= 0.5)) sfx('clunk'); u.prevPiston = u.sim.piston;
+    } else {
+      const pa = u.sim.a, pb = u.sim.b; C.leverStep(u.sim, u.inp, dt);
+      if ((pa !== u.sim.a && (u.sim.a === 0 || u.sim.a === 1)) || (pb !== u.sim.b && (u.sim.b === 0 || u.sim.b === 1))) sfx('clunk');
+      const lift = C.leverLift(u.L, u.sim.a, u.sim.b, u.sim.part); if (Math.abs(lift - u.prevLift) > 0.001 && Math.abs(u.prevLiftV || 0) < 0.001) sfx('swish');
+      u.prevLiftV = lift - u.prevLift; u.prevLift = lift;
+    }
+    const settled = u.mod === 'water' ? C.waterSettled(u.sim, u.inp) : C.leverSettled(u.sim, u.inp);
+    if (settled && canRecord()) {
+      const k = liveKey();
+      if (u.results[k] === undefined) {
+        const got = u.mod === 'water' ? C.waterOut(u.sim) : C.leverOut(u.sim); u.results[k] = got; renderLiveTT();
+        const rows = C.rows(u.L), done = rows.filter(r => u.results[C.rowKey(u.L, r)] !== undefined).length;
+        const what = u.mod === 'water' ? (got ? 'bucket FULL 💧' : 'bucket empty') : (got ? 'flag UP ⬆️' : 'flag DOWN ⬇️');
+        if (done < rows.length) liveMsg(`✅ ${rowTxt(k)} → ${what}. ${rows.length - done} row${rows.length - done > 1 ? 's' : ''} to go!`, 'ok');
+        sfx('tap');
+      }
+      liveCheckWin();
+    }
+  }
+  if (u.mod === 'water') drawWaterBoard(frozen); else drawLeverBoard(frozen);
+  if (lv === u) u.raf = requestAnimationFrame(liveLoop);
+}
+function liveCheckWin() {
+  const L = lv.L, rows = C.rows(L);
+  if (lv.won || !lv.stepDone) { if (!lv.stepDone && rows.every(r => lv.results[C.rowKey(L, r)] !== undefined || (L.step.row === C.rowKey(L, r)))) liveMsg('Almost! Now answer the ❓ mystery row.', 'warn'); return; }
+  if (!rows.every(r => lv.results[C.rowKey(L, r)] !== undefined)) return;
+  if (!rows.every(r => lv.results[C.rowKey(L, r)] === C.expected(L, r))) return;
+  liveWin();
+}
+function liveWin() {
+  const L = lv.L, mod = lv.mod, st = C.starsBySlips(lv.slips), res = C.applyStarsWin(state, mod, L.n, st);
+  lv.won = true; save(); updateTop(); $('lv-best').textContent = starStr(C.starsOf(state, mod, L.n));
+  const next = C.liveLevel(mod, L.n + 1), w = $('win'); w.hidden = false;
+  let extra = '';
+  if (L.nand) extra = `<div class="extra"><b>🧱 NAND can build EVERY gate!</b><ul><li>NOT = a NAND with A and B joined</li><li>AND = NAND, then NOT</li><li>OR = NOT A and NOT B into a NAND</li></ul>That’s why real chips are made of NANDs.</div>`;
+  if (L.adder) extra = `<div class="extra"><b>➕ XOR is how machines add!</b><table class="add"><tr><th>A</th><th>B</th><th>Sum (XOR)</th><th>Carry (AND)</th></tr><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td></tr></table>1 + 1 = <b>10</b> in binary (that’s 2!). XOR + AND = a <b>half adder</b>.</div>`;
+  w.innerHTML = `<div class="stars" aria-label="${st} of 3 stars">${starStr(st)}</div>
+   <h3>🎉 That’s a${/^[AEIOUXN]/.test(L.gate) && L.gate !== 'NAND' ? 'n' : ''} ${esc(L.gate)} gate${state.playerName ? ', ' + esc(state.playerName) : ''}!</h3>
+   <div class="gate">${gateSvg(L.symbol)}<div><b>${esc(L.gateFull)}</b><br>${esc(L.reflect)}</div></div>${extra}
+   <p>🌍 <b>Real life:</b> ${esc(L.hook)}</p>
+   ${res.gain ? `<p class="pts">+${res.gain} points ⭐</p>` : '<p class="sub">No new points — you already had these stars.</p>'}
+   <p class="sub">Slips: ${lv.slips}${st < 3 ? ' — replay with no slips for ★★★' : ' — perfect!'} <br>(a slip = a wrong guess, a wrong part, or a hint)</p>
+   <div class="row-btns"><button type="button" class="b-next" id="w-next">${next ? 'Next level ➡️' : '🏆 All levels'}</button>
+   <button type="button" class="b-again" id="w-again">↻ Replay</button><button type="button" class="b-levels" id="w-levels">☰ Levels</button></div>`;
+  $('w-next').onclick = () => next ? showLive(mod, next.n) : showLevels(mod); $('w-again').onclick = () => showLive(mod, L.n); $('w-levels').onclick = () => showLevels(mod);
+  liveMsg('🎉 Every row is ✅ — you figured out this machine!', 'ok');
+  sfx('win'); burst(['⭐', '🎉', '✨', MODS[mod].em, L.emoji], 22); if (res.gain) toast(`⭐ +${res.gain} points!`);
+  celebrateModule(mod);
+  try { w.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+function celebrateModule(mod) {
+  const T = { water: '🎉 Water Lab complete! You built NAND — the gate that builds them all! 💧', lever: '🎉 Workshop complete! XOR — the first step to adding! 🔧' };
+  if (C.progress(state) >= 100 && !state.cele.all) { state.cele.all = true; state.cele[mod] = true; save(); setTimeout(() => startFireworks('🏆 Master Machinist! All 10 machines work!'), 1100); return; }
+  if (C.solvedCount(state, mod) === 5 && !state.cele[mod]) { state.cele[mod] = true; save(); setTimeout(() => startFireworks(T[mod]), 1100); }
+}
+/* board taps: on the tap handles / push knobs */
+function liveHitPoints() {
+  const L = lv.L, pts = {};
+  if (lv.mod === 'water') L.pipes.forEach(p => { if (p.gate === 'A' || p.gate === 'B') pts[p.gate] = { x: p.pts[0][0], y: p.pts[0][1] }; });
+  else L.inputs.forEach(k => { pts[k] = { x: leverX(L, k), y: 380 }; });
+  return pts;
+}
+function liveBoardClick(e) {
+  if (!lv) return; const p = toBoard(e.clientX, e.clientY), hp = liveHitPoints();
+  let best = null, bd = 44; for (const k in hp) { const d = Math.hypot(hp[k].x - p.x, hp[k].y - p.y); if (d < bd) { bd = d; best = k; } }
+  if (best) liveToggle(best);
+}
+
+/* ---------------- water drawing ---------------- */
+function polyAt(pts, f) { // point at fraction f of polyline length (+ segment index)
+  let tot = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l; }
+  let d = f * tot; for (let i = 0; i < seg.length; i++) { if (d <= seg[i] || i === seg.length - 1) { const q = seg[i] ? Math.min(1, d / seg[i]) : 0; return { x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * q, y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * q, i }; } d -= seg[i]; }
+  return { x: pts[pts.length - 1][0], y: pts[pts.length - 1][1], i: seg.length - 1 };
+}
+function polyPart(pts, f0, f1) { const a = polyAt(pts, f0), b = polyAt(pts, f1), out = [[a.x, a.y]]; for (let i = a.i + 1; i <= b.i; i++) out.push(pts[i]); out.push([b.x, b.y]); return out; }
+function strokePoly(pts, w, c, dash, off) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.setLineDash(dash || []); ctx.lineDashOffset = off || 0; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt'; }
+function pipeFlowing(s, p, inp) {
+  if (!C.pipeFull(s, p.id)) return false; if (p.to === 'bucket') return true;
+  return s.L.pipes.some(q => (q.from === p.id || (Array.isArray(q.from) && q.from.indexOf(p.id) >= 0)) && C.pipeSupplied(s, q, inp) && (s.h[q.id] < 1 || pipeFlowing(s, q, inp)));
+}
+function arrowAt(x, y, ang, col) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, -5); ctx.lineTo(-4, 5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function label(t, x, y, size, col, align, bold) { ctx.fillStyle = col || '#334155'; ctx.font = `${bold === false ? 600 : 800} ${size || 11}px system-ui,sans-serif`; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; }
+function drawWaterBoard(frozen) {
+  const s = lv.sim, L = lv.L, inp = lv.inp, T = s.time;
+  ctx.setTransform(KS, 0, 0, KS, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f0f9ff'); g.addColorStop(1, '#dbeafe'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.lineWidth = 1; for (let x = 0; x <= W; x += 24) line(x, 0, x, H, 1, 'rgba(148,163,184,.18)'); for (let y = 0; y <= H; y += 24) line(0, y, W, y, 1, 'rgba(148,163,184,.18)');
+  // tank
+  ctx.fillStyle = '#475569'; rrect(96, 6, 168, 52, 10); ctx.fill(); ctx.fillStyle = '#60a5fa'; rrect(102, 12, 156, 40, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 104; x <= 256; x += 4) { const y = 20 + Math.sin(x / 9 + T * 4) * 2; x === 104 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke();
+  label('WATER TANK · always full', 180, 38, 10, '#fff');
+  // pipes: shell, then water, then flow dashes
+  L.pipes.forEach(p => { strokePoly(p.pts, 16, '#64748b'); strokePoly(p.pts, 11, '#e2e8f0'); });
+  L.pipes.forEach(p => {
+    const h = s.h[p.id], t = s.t[p.id]; if (h <= 0 || h <= t) return;
+    strokePoly(polyPart(p.pts, t, h), 9, '#2563eb');
+    if (pipeFlowing(s, p, inp)) { strokePoly(p.pts, 3, 'rgba(191,219,254,.95)', [7, 11], -T * 70);
+      for (let i = 1; i < p.pts.length; i++) { const a = p.pts[i - 1], b = p.pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 46) arrowAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.atan2(b[1] - a[1], b[0] - a[0]), '#facc15'); } }
+  });
+  L.pipes.forEach(p => { if (p.label) label(p.label, p.pts[0][0] - 12, 68, 9, '#1e3a8a', 'right', false); });
+  // taps
+  L.pipes.forEach(p => {
+    if (p.gate !== 'A' && p.gate !== 'B') return;
+    const k = p.gate, [x, y] = p.pts[0], nx = p.pts[1], dir = Math.atan2(nx[1] - y, nx[0] - x), hv = k === 'A' ? s.hA : s.hB;
+    circ(x, y, 15, '#b45309', '#78350f', 2); circ(x, y, 9, '#fbbf24');
+    const ang = dir + (1 - hv) * Math.PI / 2, col = hv > 0.5 ? '#16a34a' : '#dc2626';
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = col; rrect(-24, -5, 48, 10, 5); ctx.fill(); ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); circ(x, y, 4, '#111827');
+    const bx = x > 290 ? x - 38 : x + 38; circ(bx, y, 13, COL[k][1], '#fff', 2.5); label(k, bx, y + 1, 14, '#fff');
+    label(inp[k] ? 'OPEN' : 'Tap to open', bx, y + 22, 9, inp[k] ? '#15803d' : '#b91c1c');
+  });
+  // pressure valve (or missing part)
+  L.pipes.forEach(p => {
+    if (p.gate !== 'P') return; const [x, y] = p.pts[0];
+    if (C.needsPart(L) && !C.choiceOk(L, s.part)) { ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.5; ctx.fillStyle = 'rgba(237,233,254,.9)'; rrect(x - 22, y - 22, 44, 44, 8); ctx.fill(); ctx.stroke(); ctx.restore(); label('?', x, y + 1, 22, '#6d28d9'); label('missing part', x, y + 32, 9, '#6d28d9'); return; }
+    ctx.fillStyle = '#334155'; rrect(x - 16, y - 18, 46, 36, 6); ctx.fill();
+    ctx.fillStyle = s.push ? '#2563eb' : '#94a3b8'; ctx.fillRect(x + 12, y - 12, 16, 24);
+    const px = x + 12 - s.piston * 24; ctx.fillStyle = '#f97316'; rrect(px - 3, y - 12, 6, 24, 2); ctx.fill(); line(px + 3, y, x + 12, y, 4, '#f97316');
+    if (s.push) arrowAt(x + 22, y - 22, Math.PI, '#2563eb');
+    label(s.piston > 0.5 ? 'SHUT' : 'open', x + 7, y + 27, 9, s.piston > 0.5 ? '#b91c1c' : '#15803d'); label('pressure valve', x + 7, y - 26, 9, '#334155');
+  });
+  // bucket
+  const top = 360, bot = 425, lvl = s.bucket;
+  if (s.feed) { ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(180, 344); ctx.lineTo(180, bot - 4 - lvl * 54); ctx.stroke();
+    for (let i = 0; i < 3; i++) circ(176 + i * 4, bot - 6 - lvl * 54 - ((T * 90 + i * 9) % 12), 2, 'rgba(191,219,254,.9)'); }
+  ctx.save(); ctx.beginPath(); ctx.moveTo(128, top); ctx.lineTo(232, top); ctx.lineTo(222, bot); ctx.lineTo(138, bot); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fill(); ctx.clip();
+  if (lvl > 0) { const wy = bot - lvl * 58; ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(120, wy); for (let x = 120; x <= 240; x += 6) ctx.lineTo(x, wy + Math.sin(x / 8 + T * 6) * 1.5); ctx.lineTo(240, bot); ctx.lineTo(120, bot); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(128, top); ctx.lineTo(138, bot); ctx.lineTo(222, bot); ctx.lineTo(232, top); ctx.stroke();
+  line(134, 388, 226, 388, 3, '#a16207'); label('BUCKET', 180, 414, 9, lvl > 0.6 ? '#fff' : '#78350f');
+  const full = lvl >= 0.98; circ(286, 392, 22, full ? '#facc15' : '#cbd5e1', full ? '#a16207' : '#64748b', 3);
+  if (full) { ctx.strokeStyle = 'rgba(250,204,21,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(286, 392, 28 + Math.sin(T * 6) * 2, 0, Math.PI * 2); ctx.stroke(); }
+  label(full ? 'FULL' : 'empty', 286, 388, 10, full ? '#78350f' : '#475569'); label(full ? '= 1' : '= 0', 286, 401, 10, full ? '#78350f' : '#475569');
+  if (frozen) drawVeil();
+}
+function drawVeil() {
+  ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.fillRect(0, 70, W, H - 70);
+  label('🤔', W / 2, 200, 44); label('What will happen?', W / 2, 250, 20, '#5b21b6'); label('Answer below 👇', W / 2, 278, 14, '#6d28d9');
+}
+
+/* ---------------- lever drawing ---------------- */
+function leverX(L, k) { return L.inputs.length === 1 ? (L.mech === 'not' ? 110 : 180) : (k === 'A' ? 110 : 250); }
+function steelRod(x, y0, y1, w, c) { const ww = w || 10; const g = ctx.createLinearGradient(x - ww / 2, 0, x + ww / 2, 0); g.addColorStop(0, c || '#64748b'); g.addColorStop(.5, '#f1f5f9'); g.addColorStop(1, c || '#475569');
+  ctx.fillStyle = g; ctx.fillRect(x - ww / 2, Math.min(y0, y1), ww, Math.abs(y1 - y0)); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.strokeRect(x - ww / 2, Math.min(y0, y1), ww, Math.abs(y1 - y0)); }
+function bar(x1, y1, x2, y2, w, c) { ctx.lineCap = 'round'; line(x1, y1 + 2, x2, y2 + 2, w + 2, 'rgba(0,0,0,.2)'); line(x1, y1, x2, y2, w, c || '#475569'); line(x1, y1 - w / 4, x2, y2 - w / 4, 2, 'rgba(255,255,255,.55)'); ctx.lineCap = 'butt'; }
+function pivot(x, y) { circ(x, y, 7, '#e5e7eb', '#111827', 2); circ(x, y, 2.5, '#111827'); }
+function stand(x, y, y2) { ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 12, y2); ctx.lineTo(x + 12, y2); ctx.closePath(); ctx.fill(); }
+function bushing(x, y) { ctx.fillStyle = '#1f2937'; rrect(x - 11, y - 4, 22, 8, 2); ctx.fill(); }
+function spring(x1, y1, x2, y2, coils) { const n = coils || 7, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, px = -uy, py = ux;
+  ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x1, y1); for (let i = 1; i < n * 2; i++) { const f = i / (n * 2), s = (i % 2 ? 1 : -1) * 7; ctx.lineTo(x1 + dx * f + px * s, y1 + dy * f + py * s); } ctx.lineTo(x2, y2); ctx.stroke(); }
+let knobQ = [];
+function knob(k, x, v, travel) { const y = 395 - (travel || 50) * v; knobQ.push([k, x, v, y]); return y - 18; }
+function drawKnob(k, x, v, y) {
+  ctx.fillStyle = '#1f2937'; rrect(x - 32, 412, 64, 18, 4); ctx.fill();
+  ctx.fillStyle = COL[k][1]; rrect(x - 28, y - 18, 56, 36, 10); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+  label(k, x, y - 3, 17, '#fff'); label(v > 0.5 ? 'PUSHED' : 'PUSH ⬆', x, y + 11, 8, '#fff');
+}
+function moveArrow(x, y, up, col) { ctx.fillStyle = col || '#f97316'; ctx.beginPath(); if (up) { ctx.moveTo(x, y - 9); ctx.lineTo(x - 7, y + 3); ctx.lineTo(x + 7, y + 3); } else { ctx.moveTo(x, y + 9); ctx.lineTo(x - 7, y - 3); ctx.lineTo(x + 7, y - 3); } ctx.closePath(); ctx.fill(); }
+function flagArm(o, lift, moving) {
+  const th0 = -12 * Math.PI / 180, Px = o.fx - o.d, Py = o.top0 + o.d * Math.tan(th0), top = o.top0 - o.travel * lift, th = Math.atan((Py - top) / o.d), Lh = 128;
+  const tx = Px + Math.cos(th) * Lh, ty = Py - Math.sin(th) * Lh, up = lift >= 0.98;
+  // scale
+  const thUp = Math.atan((Py - (o.top0 - o.travel)) / o.d);
+  label('UP = 1', Px + Math.cos(thUp) * (Lh + 10) - 4, Py - Math.sin(thUp) * (Lh + 10) - 12, 10, '#15803d', 'center');
+  label('DOWN = 0', Px + Math.cos(th0) * (Lh + 6) - 10, Py - Math.sin(th0) * (Lh + 6) + 16, 10, '#b91c1c', 'center');
+  line(Px, Py, Px - 14, Py - 40, 5, '#334155'); circ(Px - 14, Py - 40, 3, '#334155');
+  bar(Px, Py, tx, ty, 8, '#334155'); pivot(Px, Py);
+  ctx.save(); ctx.translate(tx, ty); ctx.rotate(-th); ctx.fillStyle = up ? '#16a34a' : '#ef4444'; ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-2, -32); ctx.lineTo(-40, -24); ctx.lineTo(-40, -6); ctx.closePath(); ctx.fill(); ctx.restore();
+  label(up ? '1' : '0', tx - 20 * Math.cos(th) + 14 * Math.sin(-th) * 0, ty - 20 + 20 * Math.sin(th) * 0.9, 13, '#fff');
+  circ(o.fx, top, 5, '#fbbf24', '#78350f', 1.5);
+  if (moving) moveArrow(tx + 14, ty + 10, moving > 0, '#f97316');
+  return top;
+}
+function drawLeverBoard(frozen) {
+  const s = lv.sim, L = lv.L, a = s.a, b = s.b, o = L.out, ok = !C.needsPart(L) || C.choiceOk(L, s.part), lift = C.leverLift(L, a, b, s.part), T = s.time;
+  ctx.setTransform(KS, 0, 0, KS, 0, 0);
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f1f5f9'); g.addColorStop(1, '#cbd5e1'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  [[10, 10], [W - 10, 10], [10, H - 10], [W - 10, H - 10]].forEach(p => circ(p[0], p[1], 4, '#94a3b8', '#475569', 1));
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 432, W, 8); ctx.clip(); for (let x = -10; x < W; x += 16) { ctx.fillStyle = (x / 16) % 2 ? '#facc15' : '#1f2937'; ctx.beginPath(); ctx.moveTo(x, 440); ctx.lineTo(x + 8, 432); ctx.lineTo(x + 16, 432); ctx.lineTo(x + 8, 440); ctx.fill(); } ctx.restore();
+  knobQ = [];
+  const mv = (lift - (lv.prevDrawLift == null ? lift : lv.prevDrawLift)); lv.prevDrawLift = lift;
+  const xs = { A: leverX(L, 'A'), B: leverX(L, 'B') }, tA = (L.mech === 'xor' ? 40 : 50);
+  let outFoot;
+  if (L.mech === 'yes') {
+    bushing(180, 300); bushing(180, 220);
+    const ky = knob('A', 180, a); steelRod(180, ky, o.top0 - 50 * a); outFoot = null;
+  } else if (L.mech === 'not') {
+    const ly = 300 - 50 * a, ry = 250 + 50 * a; stand(180, 275, 330);
+    const ky = knob('A', 110, a); steelRod(110, ky, ly); bushing(110, 322);
+    const sy = ly + (ry - ly) * (35 / 140); spring(145, sy, 145, 345, 6); line(130, 347, 160, 347, 4, '#334155');
+    bar(110, ly, 250, ry, 10, '#475569'); pivot(180, 275); outFoot = ry; steelRod(250, ry, ry - 110, 8); bushing(250, 225);
+    label('spring', 166, 330, 9, '#0f766e', 'left', false);
+  } else if (L.mech === 'and') {
+    const yA = 300 - 50 * a, yB = 300 - 50 * b, c = (yA + yB) / 2, foot = 273 - 25 * C.leverLift(L, a, b);
+    knob('A', 110, a); knob('B', 250, b); steelRod(110, 377 - 50 * a, yA); steelRod(250, 377 - 50 * b, yB); bushing(110, 318); bushing(250, 318);
+    steelRod(180, foot, foot - 113, 8); bushing(180, 205);
+    ctx.fillStyle = '#1e293b'; rrect(171, foot, 18, 34, 4); ctx.fill(); ctx.fillStyle = '#f8fafc'; rrect(176, foot + 4, 8, 26, 3); ctx.fill();
+    bar(110, yA, 250, yB, 9, '#7c3aed'); circ(180, c, 4.5, '#fbbf24', '#78350f', 1.5);
+    label('slot', 200, foot + 18, 9, '#334155', 'left', false);
+  } else if (L.mech === 'or') {
+    const yA = 300 - 50 * a, yB = 300 - 50 * b; knob('A', 110, a); knob('B', 250, b);
+    steelRod(110, 377 - 50 * a, yA); steelRod(250, 377 - 50 * b, yB); bushing(110, 318); bushing(250, 318);
+    if (ok) { const py = Math.min(yA, yB); line(80, 222, 80, 320, 4, '#334155'); line(280, 222, 280, 320, 4, '#334155');
+      ctx.fillStyle = '#0d9488'; rrect(76, py - 12, 208, 12, 4); ctx.fill(); ctx.strokeStyle = '#134e4a'; ctx.lineWidth = 1.5; ctx.stroke(); steelRod(180, py - 12, py - 140, 8); bushing(180, 205); }
+    else { missingBox(180, 255); steelRod(180, o.top0, o.top0 + 40, 8); bushing(180, 205); }
+  } else if (L.mech === 'xor') {
+    const e = 20 * (a - b), yl = 270 - e, yr = 270 + e; stand(180, 270, 320);
+    [['A', 110, a, yl], ['B', 250, b, yr]].forEach(([k, x, v, ye]) => { const ky = knob(k, x, v, 40); const lt = 330 - 40 * v; steelRod(x, ky, lt); bushing(x, 312);
+      steelRod(x, ye, ye + 12, 9); spring(x, ye + 12, x, lt, 4); });
+    bar(110, yl, 250, yr, 10, '#7c3aed'); pivot(180, 270);
+    if (ok) { const r = Math.abs(e), ay = 236 - r, fy = 262 - r; bar(180, ay, 118, fy, 5, '#0d9488'); bar(180, ay, 242, fy, 5, '#0d9488'); steelRod(180, ay, ay - 76, 8); bushing(180, 205); }
+    else { missingBox(180, 225); steelRod(180, o.top0, o.top0 + 40, 8); bushing(180, 205); }
+    if (a > 0.9 && b > 0.9) label('tug of war! 💪', 180, 340, 11, '#7c3aed');
+  }
+  knobQ.forEach(q => drawKnob(...q));
+  flagArm(o, lift, Math.abs(mv) > 0.0005 ? Math.sign(mv) : 0);
+  L.inputs.forEach(k => { const v = k === 'A' ? a : b, tgt = lv.inp[k] ? 1 : 0; if (v !== tgt) moveArrow(xs[k] + 40, 350, tgt > v); });
+  label(`Flag: ${lift >= 0.98 ? 'UP = 1' : lift <= 0.02 ? 'DOWN = 0' : '…'}`, 70, 24, 12, lift >= 0.98 ? '#15803d' : '#b91c1c', 'center');
+  if (frozen) drawVeil();
+}
+function missingBox(x, y) { ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.5; ctx.fillStyle = 'rgba(237,233,254,.9)'; rrect(x - 40, y - 20, 80, 40, 8); ctx.fill(); ctx.stroke(); ctx.restore(); label('? missing part', x, y + 1, 11, '#6d28d9'); }
+
+init();
+</script>
+</body>
+</html>
