@@ -6,6 +6,8 @@ A free logic-gates game for kids, ages 7–12. Kids open taps and push rods on w
 
 ▶ **Play it:** https://va3fod.github.io/Boolean-Machine-Shop/
 
+More apps by Val: [Val apps hub](https://va3fod.github.io/)
+
 - It is one HTML file that works offline. There are no ads, no sign-up and no tracking.
 - Progress is saved only on your device.
 - It works on phones and desktops. Open it in Safari or Chrome, not in a WhatsApp preview.
