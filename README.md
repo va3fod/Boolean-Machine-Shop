@@ -14,4 +14,4 @@ More apps by Val: [Val apps hub](https://va3fod.github.io/)
 
 If you enjoy it, you can send a tip by Interac e-Transfer to aschiuta@gmail.com. Tips are optional — the app stays free.
 
-Made by Val, VA3FOD
+Made by Val
