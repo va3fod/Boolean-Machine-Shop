@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7c3aed">
 <meta name="description" content="The Boolean Machine Shop — Build real-life machines that think in TRUE and FALSE! A free logic-gates game for kids with water-pipe and lever machines. Works offline, no ads, no sign-up.">
-<title>The Boolean Machine Shop V1.0 · Logic gates for kids</title>
+<title>The Boolean Machine Shop V1.0.1 · Logic gates for kids</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%9B%A0%EF%B8%8F%3C%2Ftext%3E%3C%2Fsvg%3E">
 <style>
 *{box-sizing:border-box}
@@ -181,9 +181,9 @@ footer{margin-top:6px;color:#4b5563;text-align:center}
 <div id="about-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="about-title" aria-hidden="true">
   <div class="modal-content" role="document" tabindex="-1">
     <h3 id="about-title">The Boolean Machine Shop</h3>
-    <p id="about-version" class="about-ver">Version 1.0</p>
+    <p id="about-version" class="about-ver">Version 1.0.1</p>
     <p class="about-lead">A free logic-gates game for kids: play with real-life water-pipe and lever machines to see how computers think in TRUE and FALSE! It works offline, has no ads and no sign-up, and your progress is saved only on this device.</p>
-    <p class="about-made">Made by Val, VA3FOD</p>
+    <p class="about-made">Made by Val</p>
     <div class="about-support">
       <h4>Support the developer</h4>
       <p>If you enjoy it, you can send a tip by Interac e-Transfer to aschiuta@gmail.com</p>
@@ -232,7 +232,7 @@ footer{margin-top:6px;color:#4b5563;text-align:center}
 <div class="container">
   <header>
     <h1>The Boolean Machine Shop 🛠️</h1>
-    <p class="subtitle">V1.0 · Ages 7–12 · Build real-life machines that think in TRUE and FALSE!</p>
+    <p class="subtitle">V1.0.1 · Ages 7–12 · Build real-life machines that think in TRUE and FALSE!</p>
   </header>
   <div id="player-hi"><span id="player-hi-text"></span><button id="change-name-btn" type="button">Change name</button></div>
   <div class="top-actions">
@@ -250,7 +250,7 @@ footer{margin-top:6px;color:#4b5563;text-align:center}
     </div>
   </footer>
   <p class="about-row"><button type="button" id="about-btn" class="about-btn" aria-haspopup="dialog" aria-controls="about-modal">ℹ️ About</button></p>
-  <p class="app-credit">Made by Val, VA3FOD</p>
+  <p class="app-credit">Made by Val</p>
 </div>
 
 <script id="bms-core">
@@ -483,7 +483,7 @@ root.BMSCore = CORE;
 'use strict';
 /* ===== The Boolean Machine Shop — APP (DOM, drawing, sound). Logic lives in BMSCore above. ===== */
 const C = window.BMSCore, W = C.W, H = C.H;
-const APP_NAME = 'The Boolean Machine Shop', APP_VERSION = '1.0', DEV_EMAIL = 'aschiuta@gmail.com', KEY = C.STORE_KEY;
+const APP_NAME = 'The Boolean Machine Shop', APP_VERSION = '1.0.1', DEV_EMAIL = 'aschiuta@gmail.com', KEY = C.STORE_KEY;
 const $ = id => document.getElementById(id);
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
